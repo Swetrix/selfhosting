@@ -20,6 +20,7 @@ services:
     container_name: swetrix-api
     environment:
       # Configurable with .env file
+      - BASE_URL=${BASE_URL}
       - SECRET_KEY_BASE=${SECRET_KEY_BASE}
       - DISABLE_REGISTRATION
       - IP_GEOLOCATION_DB_PATH
@@ -76,12 +77,17 @@ services:
   redis:
     image: redis:8.10.3-alpine
     restart: always
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-}"]
     environment:
-      - REDIS_PORT=6379
-      - REDIS_USER=default
       - REDIS_PASSWORD
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      test:
+        - CMD-SHELL
+        - |
+          if [ -n "$$REDIS_PASSWORD" ]; then
+            export REDISCLI_AUTH="$$REDIS_PASSWORD"
+          fi
+          test "$$(redis-cli ping 2>&1)" = PONG
       interval: 30s
       start_period: 1m
 

@@ -285,11 +285,12 @@ echo "IP_GEOLOCATION_DB_PATH=" >> .env
 echo "DISABLE_REGISTRATION=true" >> .env
 
 clickhouse_password=$(generate_random_hex)
+redis_password=$(generate_random_hex)
 
 echo -e "\n\n# Database credentials" >> .env
-echo "REDIS_PASSWORD=" >> .env
+echo "REDIS_PASSWORD=$redis_password" >> .env
 echo "CLICKHOUSE_PASSWORD=$clickhouse_password" >> .env
-echo -e "${GREEN}Generated CLICKHOUSE_PASSWORD${NC}"
+echo -e "${GREEN}Generated REDIS_PASSWORD and CLICKHOUSE_PASSWORD${NC}"
 
 cat >> .env <<'EOF'
 
